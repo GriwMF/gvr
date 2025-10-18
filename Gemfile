@@ -18,7 +18,7 @@ gem "stimulus-rails"
 gem "jbuilder"
 
 # GraphQL for API [https://github.com/rmosolgo/graphql-ruby]
-gem "graphql", "~> 2.0"
+gem "graphql", "~> 2.5"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 # gem "bcrypt", "~> 3.1.7"
