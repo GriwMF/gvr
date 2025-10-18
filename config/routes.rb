@@ -3,6 +3,37 @@ Rails.application.routes.draw do
     mount GraphiQL::Rails::Engine, at: "/graphiql", graphql_path: "/graphql"
   end
   post "/graphql", to: "graphql#execute"
+  
+  # REST API routes
+  namespace :api do
+    namespace :v1 do
+      # Users routes
+      resources :users, only: [:index, :show, :create, :update, :destroy] do
+        member do
+          get :posts
+          get :comments
+          get :published_posts
+          get :recent_posts
+          get :with_posts_and_comments
+        end
+      end
+      
+      # Posts routes
+      resources :posts, only: [:index, :show, :create, :update, :destroy] do
+        member do
+          get :comments
+        end
+        collection do
+          get :popular
+          get :recent
+        end
+      end
+      
+      # Comments routes
+      resources :comments, only: [:index, :show, :create, :update, :destroy]
+    end
+  end
+  
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

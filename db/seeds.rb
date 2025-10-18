@@ -49,41 +49,14 @@ puts "Creating comments..."
 comment_count = 0
 
 posts.select(&:published?).each do |post|
-  # Each published post gets 0-15 top-level comments
+  # Each published post gets 0-15 comments
   rand(0..15).times do
     commenter = users.sample
     comment = post.comments.create!(
       user: commenter,
-      content: "This is a comment by #{commenter.name} on #{post.title}. " * rand(1..5),
-      likes_count: rand(0..50)
+      content: "This is a comment by #{commenter.name} on #{post.title}. " * rand(1..5)
     )
     comment_count += 1
-    
-    # Some comments get replies (1-3 levels deep)
-    if rand < 0.4 # 40% chance of getting replies
-      rand(1..3).times do
-        replier = users.sample
-        reply = post.comments.create!(
-          user: replier,
-          content: "This is a reply by #{replier.name} to #{commenter.name}'s comment.",
-          parent: comment,
-          likes_count: rand(0..20)
-        )
-        comment_count += 1
-        
-        # Some replies get sub-replies
-        if rand < 0.3 # 30% chance of getting sub-replies
-          sub_replier = users.sample
-          sub_reply = post.comments.create!(
-            user: sub_replier,
-            content: "This is a sub-reply by #{sub_replier.name}.",
-            parent: reply,
-            likes_count: rand(0..10)
-          )
-          comment_count += 1
-        end
-      end
-    end
   end
 end
 
@@ -96,6 +69,4 @@ puts "Posts: #{Post.count}"
 puts "  - Published: #{Post.published.count}"
 puts "  - Drafts: #{Post.draft.count}"
 puts "Comments: #{Comment.count}"
-puts "  - Top-level: #{Comment.top_level.count}"
-puts "  - Replies: #{Comment.replies.count}"
 puts "\nSeed data created successfully!"

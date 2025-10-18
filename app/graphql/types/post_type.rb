@@ -2,7 +2,6 @@
 
 module Types
   class PostType < Types::BaseObject
-    # Basic fields
     field :id, ID, null: false
     field :title, String, null: false
     field :content, String, null: false
@@ -12,7 +11,6 @@ module Types
     field :created_at, GraphQL::Types::ISO8601DateTime, null: false
     field :updated_at, GraphQL::Types::ISO8601DateTime, null: false
     
-    # Computed fields
     field :excerpt, String, null: false do
       argument :length, Integer, required: false, default_value: 150
     end
@@ -22,11 +20,9 @@ module Types
       argument :days, Integer, required: false, default_value: 7
     end
     
-    # Association fields
     field :user, Types::UserType, null: false
     field :comments, [Types::CommentType], null: false
     
-    # Resolvers for computed fields
     def excerpt(length:)
       object.excerpt(length)
     end
@@ -44,14 +40,11 @@ module Types
       object.published_recently?(days)
     end
     
-    # Resolvers for associations with performance optimization
     def user
-      # This should be preloaded to avoid N+1
       object.user
     end
     
     def comments
-      # Load comments with their associations
       object.comments.includes(:user)
     end
   end

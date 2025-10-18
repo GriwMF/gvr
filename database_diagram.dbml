@@ -1,0 +1,61 @@
+// Database Schema for GraphQL Test Application
+// Generated from Rails schema.rb
+// Use this at https://dbdiagram.io/d
+
+Table users {
+  id bigint [pk, increment]
+  name varchar(255) [not null]
+  email varchar(255) [not null, unique]
+  bio text
+  avatar_url varchar(255)
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+  
+  indexes {
+    email [unique, name: "index_users_on_email"]
+    name [name: "index_users_on_name"]
+    created_at [name: "index_users_on_created_at"]
+  }
+}
+
+Table posts {
+  id bigint [pk, increment]
+  title varchar(255) [not null]
+  content text [not null]
+  user_id bigint [not null]
+  published boolean [not null, default: false]
+  published_at timestamp
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+  
+  indexes {
+    user_id [name: "index_posts_on_user_id"]
+    published [name: "index_posts_on_published"]
+    published_at [name: "index_posts_on_published_at"]
+    created_at [name: "index_posts_on_created_at"]
+    (user_id, published) [name: "index_posts_on_user_id_and_published"]
+    (published, published_at) [name: "index_posts_on_published_and_published_at"]
+  }
+}
+
+Table comments {
+  id bigint [pk, increment]
+  content text [not null]
+  user_id bigint [not null]
+  post_id bigint [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+  
+  indexes {
+    user_id [name: "index_comments_on_user_id"]
+    post_id [name: "index_comments_on_post_id"]
+    created_at [name: "index_comments_on_created_at"]
+    (user_id, created_at) [name: "index_comments_on_user_id_and_created_at"]
+    (post_id, created_at) [name: "index_comments_on_post_id_and_created_at"]
+  }
+}
+
+// Relationships
+Ref: posts.user_id > users.id [delete: cascade]
+Ref: comments.user_id > users.id [delete: cascade]
+Ref: comments.post_id > posts.id [delete: cascade]

@@ -6,7 +6,8 @@ class Post < ApplicationRecord
   validates :content, presence: true, length: { minimum: 10 }
   validates :published_at, presence: true, if: :published?
   
-  before_save :set_published_at, if: :will_save_change_to_published?
+  before_validation :set_published_at, if: -> { published? && published_at.blank? }
+  before_save :clear_published_at, if: -> { !published? && published_at.present? }
   
   scope :published, -> { where(published: true) }
   scope :draft, -> { where(published: false) }
@@ -34,10 +35,10 @@ class Post < ApplicationRecord
   private
   
   def set_published_at
-    if published? && published_at.blank?
-      self.published_at = Time.current
-    elsif !published?
-      self.published_at = nil
-    end
+    self.published_at = Time.current
+  end
+  
+  def clear_published_at
+    self.published_at = nil
   end
 end
